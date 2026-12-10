@@ -129,6 +129,7 @@ vim .kube/config-bandung
 lalu paste semua isi dari copy kubeconfig bandung,jika sudah edit bagian context tadi 
 
 ```
+  name: kubernetes  <- ganti
 contexts:
 - context:
     cluster: kubernetes <- ganti
