@@ -76,7 +76,36 @@ dasar dari infrastrcuture hub and spoke,
 
 ### Setup 
 
-Oke untuk langkah pertama cek apakah masih ada application di dalam argocd  di cluster bandung,jika ada hapus terlebih dahulu,lalu untuk langkah selanjutnya bisa di pilih 
+Oke untuk langkah pertama lihat ke playbook install argocd dari repo ada tambahan sedikit ketimbang dari pull based biasa
+
+```
+- name: install argocd
+  hosts: masters
+  become: yes
+
+  tasks:
+    - name: Add stable chart repo
+      kubernetes.core.helm_repository:
+        name: argocd
+        repo_url: "https://argoproj.github.io/argo-helm"
+    - name: Deploy latest version of argocd chart inside monitoring namespace with values
+      kubernetes.core.helm:
+        name: argocd
+        chart_version: "10.9.1"
+        chart_ref: argocd/argo-cd
+        release_namespace: argocd
+        update_repo_cache: true
+        kubeconfig: /home/ubuntu/.kube/config
+    - name: install argocd cli for hub and spoke infrastrcuture
+      ansible.builtin.get_url:
+        url: https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+        dest: /usr/local/bin/argocd
+        mode: "0755"
+        args:
+           creates: /usr/local/bin/argocd
+```
+
+saya menambahkan task untuk melakukan installasi argocd cli,task baru mendownload file binary dari argocd cli lalu menyimpannya langsung ke /use/local/bin/ lalu setelah playbook baru dijalankan cek apakah masih ada application di dalam argocd  di cluster bandung,jika ada hapus terlebih dahulu,lalu untuk langkah selanjutnya bisa di pilih 
 apakah mau di uninstall atau tidak untuk argocd cluster bandung,meskipun argocd cluster bandung masih ada dan tidak di hapus tidak apa apa tidak berpengaruh,karena
 application yang ada di dashboard ui argocd bandung sudah di hapus,jadinya hanya akan ada satu argocd yang akan mengarah ke app config bandung yang di projek infra awal
 sebelumnya di buat,oke jadi yang harus di pastikan di tahap ini adalah tidak ada application di dashboard argocd bandung,oke jika sudah masuk ketahap selanjutnya yaitu
